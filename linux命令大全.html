@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux命令大全 | 开发者必备工具</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0F172A', // 深蓝灰色作为主色调
+                        secondary: '#10B981', // 绿色作为辅助色
+                        accent: '#F97316', // 橙色作为强调色
+                        dark: '#020617', // 更深的背景色
+                        light: '#F8FAFC', // 浅色文本
+                    },
+                    fontFamily: {
+                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .glass-effect {
+                backdrop-filter: blur(10px);
+                background-color: rgba(15, 23, 42, 0.8);
+            }
+            .terminal-cursor {
+                animation: blink 1s step-end infinite;
+            }
+            @keyframes blink {
+                from, to { opacity: 1; }
+                50% { opacity: 0; }
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-primary to-dark min-h-screen text-light font-sans">
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 w-full z-50 transition-all duration-300 glass-effect" id="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center">
+                    <i class="fa fa-terminal text-primary text-xl"></i>
+                </div>
+                <h1 class="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-secondary to-accent">Linux命令大全</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#all-commands" class="hover:text-secondary transition-colors duration-300">全部命令</a>
+                <a href="#categories" class="hover:text-secondary transition-colors duration-300">命令分类</a>
+                <a href="#favorites" class="hover:text-secondary transition-colors duration-300">我的收藏</a>
+                <a href="#about" class="hover:text-secondary transition-colors duration-300">关于</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="搜索命令..." class="py-2 px-4 pr-10 rounded-full bg-dark/50 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-secondary text-sm w-40 md:w-60 transition-all duration-300">
+                    <i class="fa fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <button class="md:hidden" id="mobile-menu-button">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-dark/95 absolute w-full" id="mobile-menu">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#all-commands" class="py-2 hover:text-secondary transition-colors duration-300">全部命令</a>
+                <a href="#categories" class="py-2 hover:text-secondary transition-colors duration-300">命令分类</a>
+                <a href="#favorites" class="py-2 hover:text-secondary transition-colors duration-300">我的收藏</a>
+                <a href="#about" class="py-2 hover:text-secondary transition-colors duration-300">关于</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <header class="pt-32 pb-16 md:pt-40 md:pb-24">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-secondary to-accent">掌握Linux命令<br class="hidden md:block">提升开发效率</h1>
+                <p class="text-lg md:text-xl text-gray-300 mb-8">
+                    收集了最常用的Linux命令，每个命令都有详细解释和实用示例，助你快速掌握Linux系统
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="#all-commands" class="px-6 py-3 bg-secondary hover:bg-secondary/90 text-primary font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-lg flex items-center gap-2">
+                        <i class="fa fa-list-ul"></i>
+                        浏览命令库
+                    </a>
+                    <a href="#categories" class="px-6 py-3 bg-transparent border border-gray-600 hover:border-secondary text-light font-semibold rounded-lg transition-all duration-300 flex items-center gap-2">
+                        <i class="fa fa-th-large"></i>
+                        按分类查看
+                    </a>
+                </div>
+                <div class="mt-12 flex justify-center">
+                    <div class="animate-pulse-slow">
+                        <i class="fa fa-angle-down text-2xl text-secondary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="pb-20">
+        <!-- 统计卡片 -->
+        <section class="mb-16">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-dark/50 border border-gray-800 rounded-xl p-6 transform transition-all duration-300 hover:scale-105 hover:border-secondary">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold">命令总数</h3>
+                            <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center">
+                                <i class="fa fa-book text-secondary"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl md:text-4xl font-bold" id="total-commands">200+</p>
+                        <p class="text-gray-400 mt-2">涵盖系统管理、文件操作、网络工具等</p>
+                    </div>
+                    
+                    <div class="bg-dark/50 border border-gray-800 rounded-xl p-6 transform transition-all duration-300 hover:scale-105 hover:border-secondary">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold">常用分类</h3>
+                            <div class="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center">
+                                <i class="fa fa-tags text-accent"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl md:text-4xl font-bold" id="total-categories">12</p>
+                        <p class="text-gray-400 mt-2">从基础命令到高级系统管理</p>
+                    </div>
+                    
+                    <div class="bg-dark/50 border border-gray-800 rounded-xl p-6 transform transition-all duration-300 hover:scale-105 hover:border-secondary">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-semibold">更新日期</h3>
+                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                <i class="fa fa-calendar text-blue-500"></i>
+                            </div>
+                        </div>
+                        <p class="text-3xl md:text-4xl font-bold" id="last-update">2023-06-15</p>
+                        <p class="text-gray-400 mt-2">持续更新中，添加更多实用命令</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 全部命令区域 -->
+        <section id="all-commands" class="mb-20">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center mb-10">
+                    <h2 class="text-2xl md:text-3xl font-bold">全部命令</h2>
+                    <div class="flex space-x-2">
+                        <button id="sort-az" class="px-4 py-2 bg-dark/50 border border-gray-700 rounded-lg hover:border-secondary transition-colors duration-300">
+                            <i class="fa fa-sort-alpha-asc mr-1"></i> A-Z
+                        </button>
+                        <button id="sort-category" class="px-4 py-2 bg-dark/50 border border-gray-700 rounded-lg hover:border-secondary transition-colors duration-300">
+                            <i class="fa fa-th-large mr-1"></i> 分类
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 命令列表 -->
+                <div id="commands-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 命令卡片将通过JavaScript动态生成 -->
+                </div>
+                
+                <!-- 加载更多按钮 -->
+                <div class="text-center mt-10">
+                    <button id="load-more" class="px-6 py-3 bg-dark/50 border border-gray-600 hover:border-secondary text-light font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 mx-auto">
+                        <i class="fa fa-refresh"></i>
+                        加载更多
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分类浏览区域 -->
+        <section id="categories" class="mb-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-2xl md:text-3xl font-bold mb-10">按分类浏览</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="all">
+                        <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-th-large text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">全部</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">200+ 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="file">
+                        <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-file-o text-blue-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">文件操作</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">32 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="directory">
+                        <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-folder-o text-green-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">目录操作</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">24 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="system">
+                        <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-microchip text-purple-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">系统管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">42 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="network">
+                        <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-wifi text-yellow-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">网络工具</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">28 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="user">
+                        <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-user-o text-red-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">用户管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">18 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="process">
+                        <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-tasks text-indigo-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">进程管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">20 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="compression">
+                        <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-compress text-pink-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">压缩解压</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">12 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="text">
+                        <div class="w-12 h-12 rounded-full bg-teal-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-file-text-o text-teal-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">文本处理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">36 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="permission">
+                        <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-lock text-amber-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">权限管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">16 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="package">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-cubes text-emerald-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">包管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">22 命令</p>
+                    </div>
+                    
+                    <div class="category-card bg-dark/50 border border-gray-800 rounded-xl p-5 cursor-pointer transition-all duration-300 hover:border-secondary hover:scale-105" data-category="disk">
+                        <div class="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center mb-3 mx-auto">
+                            <i class="fa fa-hdd-o text-cyan-500 text-xl"></i>
+                        </div>
+                        <h3 class="text-center font-medium">磁盘管理</h3>
+                        <p class="text-center text-xs text-gray-400 mt-1">26 命令</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 我的收藏区域 -->
+        <section id="favorites" class="mb-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-2xl md:text-3xl font-bold mb-10">我的收藏</h2>
+                
+                <div id="favorites-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="col-span-full text-center py-10 text-gray-400">
+                        <div class="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-star-o text-2xl"></i>
+                        </div>
+                        <p>你还没有收藏任何命令</p>
+                        <p class="mt-2">点击命令卡片上的 <i class="fa fa-star-o"></i> 按钮添加收藏</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于区域 -->
+        <section id="about" class="mb-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-2xl md:text-3xl font-bold mb-10">关于</h2>
+                
+                <div class="bg-dark/50 border border-gray-800 rounded-xl p-6 md:p-10">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-4">关于这个网站</h3>
+                            <p class="text-gray-300 mb-4">
+                                Linux命令大全是一个为开发者和系统管理员设计的实用工具网站，旨在提供全面、简洁且易于理解的Linux命令参考。
+                            </p>
+                            <p class="text-gray-300 mb-4">
+                                无论你是Linux新手，还是有经验的专业人士，这个网站都能帮助你快速查找和学习各种Linux命令。
+                            </p>
+                            <p class="text-gray-300">
+                                每个命令都包含详细的解释、语法结构和实用示例，让你能够快速掌握命令的使用方法。
+                            </p>
+                            
+                            <div class="mt-8">
+                                <h4 class="font-medium mb-3">如何使用</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fa fa-search text-secondary mt-1 mr-2"></i>
+                                        <span>使用搜索框查找特定命令</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-th-large text-secondary mt-1 mr-2"></i>
+                                        <span>通过分类浏览不同类型的命令</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-star-o text-secondary mt-1 mr-2"></i>
+                                        <span>点击收藏按钮保存常用命令</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-copy text-secondary mt-1 mr-2"></i>
+                                        <span>点击示例代码旁边的复制按钮快速复制命令</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-primary/50 rounded-lg p-6 border border-gray-800">
+                            <h3 class="text-xl font-semibold mb-4">终端模拟器</h3>
+                            <p class="text-gray-300 mb-4">
+                                尝试在下方模拟终端中输入命令，体验真实的Linux环境！
+                            </p>
+                            
+                            <div class="bg-dark rounded-lg p-4 border border-gray-700 min-h-[200px] font-mono text-sm">
+                                <div class="flex items-center mb-3">
+                                    <div class="flex space-x-1">
+                                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                    </div>
+                                    <div class="ml-3 text-gray-400">root@linux-command:~#</div>
+                                </div>
+                                <div id="terminal-output" class="text-gray-300 mb-2">
+                                    <p>欢迎使用Linux命令模拟器</p>
+                                    <p>尝试输入一些基本命令，如 ls, cd, pwd 等</p>
+                                </div>
+                                <div class="flex">
+                                    <span class="text-secondary mr-1">></span>
+                                    <input type="text" id="terminal-input" class="bg-transparent border-none outline-none text-gray-300 w-full font-mono" placeholder="输入命令...">
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 text-xs text-gray-400">
+                                <p>注意：这是一个模拟环境，命令不会在你的实际系统上执行。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark py-12 border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center">
+                            <i class="fa fa-terminal text-primary text-sm"></i>
+                        </div>
+                        <h3 class="text-lg font-bold">Linux命令大全</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        提供全面、简洁且易于理解的Linux命令参考，帮助开发者和系统管理员提升工作效率。
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="text-md font-semibold mb-4">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#all-commands" class="text-gray-400 hover:text-secondary transition-colors duration-300">全部命令</a></li>
+                        <li><a href="#categories" class="text-gray-400 hover:text-secondary transition-colors duration-300">命令分类</a></li>
+                        <li><a href="#favorites" class="text-gray-400 hover:text-secondary transition-colors duration-300">我的收藏</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-secondary transition-colors duration-300">关于</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-md font-semibold mb-4">命令分类</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">文件操作</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">系统管理</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">网络工具</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">文本处理</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-md font-semibold mb-4">联系我们</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center">
+                            <i class="fa fa-github text-gray-400 mr-2"></i>
+                            <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">GitHub</a>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope-o text-gray-400 mr-2"></i>
+                            <a href="mailto:contact@linuxcommand.com" class="text-gray-400 hover:text-secondary transition-colors duration-300">Email</a>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-twitter text-gray-400 mr-2"></i>
+                            <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">Twitter</a>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-6">
+                        <p class="text-sm text-gray-400 mb-2">订阅更新</p>
+                        <div class="flex">
+                            <input type="email" placeholder="你的邮箱地址" class="py-2 px-3 bg-primary border border-gray-700 rounded-l-lg focus:outline-none focus:border-secondary text-sm w-full">
+                            <button class="py-2 px-3 bg-secondary text-primary rounded-r-lg hover:bg-secondary/90 transition-colors duration-300">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 pt-6 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm">© 2023 Linux命令大全. 保留所有权利.</p>
+                <div class="mt-4 md:mt-0 flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                        <i class="fa fa-github text-lg"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                        <i class="fa fa-twitter text-lg"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-secondary transition-colors duration-300">
+                        <i class="fa fa-linkedin text-lg"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 命令详情模态框 -->
+    <div id="command-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="modal-overlay"></div>
+        <div class="relative bg-primary border border-gray-800 rounded-xl w-full max-w-3xl max-h-[90vh] overflow-auto">
+            <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+                <h3 class="text-xl font-bold" id="modal-title">命令详情</h3>
+                <button id="close-modal" class="text-gray-400 hover:text-light transition-colors duration-300">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6" id="modal-content">
+                <!-- 命令详情内容将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Linux命令数据
+        const linuxCommands = [
+            {
+                name: "ls",
+                description: "列出目录内容",
+                syntax: "ls [选项] [目录]",
+                category: "file",
+                examples: [
+                    {
+                        code: "ls",
+                        description: "列出当前目录下的文件和目录"
+                    },
+                    {
+                        code: "ls -l",
+                        description: "以长格式显示文件和目录的详细信息"
+                    },
+                    {
+                        code: "ls -a",
+                        description: "显示所有文件和目录，包括隐藏文件"
+                    },
+                    {
+                        code: "ls -lh",
+                        description: "以长格式显示，并以人类可读的方式显示文件大小"
+                    },
+                    {
+                        code: "ls -R",
+                        description: "递归显示子目录中的内容"
+                    }
+                ],
+                tips: "ls是Linux中最常用的命令之一，掌握其常用选项可以提高文件查看效率。"
+            },
+            {
+                name: "cd",
+                description: "更改当前工作目录",
+                syntax: "cd [目录]",
+                category: "directory",
+                examples: [
+                    {
+                        code: "cd /home/user/Documents",
+                        description: "切换到指定的绝对路径目录"
+                    },
+                    {
+                        code: "cd Documents",
+                        description: "切换到当前目录下的Documents子目录"
+                    },
+                    {
+                        code: "cd ..",
+                        description: "切换到当前目录的父目录"
+                    },
+                    {
+                        code: "cd -",
+                        description: "切换到上一个工作目录"
+                    },
+                    {
+                        code: "cd ~",
+                        description: "切换到当前用户的主目录"
+                    }
+                ],
+                tips: "cd命令是在Linux系统中导航的基础命令，熟练使用可以提高工作效率。"
+            },
+            {
+                name: "pwd",
+                description: "显示当前工作目录的完整路径",
+                syntax: "pwd",
+                category: "directory",
+                examples: [
+                    {
+                        code: "pwd",
+                        description: "显示当前工作目录的绝对路径"
+                    }
+                ],
+                tips: "当你不确定当前所在位置时，使用pwd命令可以帮助你确认。"
+            },
+            {
+                name: "mkdir",
+                description: "创建新目录",
+                syntax: "mkdir [选项] 目录名",
+                category: "directory",
+                examples: [
+                    {
+                        code: "mkdir new_directory",
+                        description: "在当前目录下创建名为new_directory的新目录"
+                    },
+                    {
+                        code: "mkdir -p project/src/test",
+                        description: "递归创建多级目录，如果父目录不存在也会创建"
+                    },
+                    {
+                        code: "mkdir -m 700 secure_dir",
+                        description: "创建目录并同时设置权限为700（只有所有者有读写执行权限）"
+                    }
+                ],
+                tips: "使用-m选项可以在创建目录的同时设置权限，避免后续再使用chmod命令。"
+            },
+            {
+                name: "rm",
+                description: "删除文件或目录",
+                syntax: "rm [选项] 文件或目录",
+                category: "file",
+                examples: [
+                    {
+                        code: "rm file.txt",
+                        description: "删除名为file.txt的文件"
+                    },
+                    {
+                        code: "rm -r directory",
+                        description: "递归删除目录及其所有内容"
+                    },
+                    {
+                        code: "rm -f file.txt",
+                        description: "强制删除文件，不提示确认"
+                    },
+                    {
+                        code: "rm -rf directory",
+                        description: "强制递归删除目录及其所有内容"
+                    }
+                ],
+                tips: "rm -rf命令非常危险，使用时要特别小心，确保你知道自己在做什么，避免误删重要文件。"
+            },
+            {
+                name: "cp",
+                description: "复制文件和目录",
+                syntax: "cp [选项] 源文件 目标文件",
+                category: "file",
+                examples: [
+                    {
+                        code: "cp file.txt copy.txt",
+                        description: "将file.txt复制为copy.txt"
+                    },
+                    {
+                        code: "cp file.txt /home/user/Documents/",
+                        description: "将file.txt复制到指定目录"
+                    },
+                    {
+                        code: "cp -r source_dir target_dir",
+                        description: "递归复制目录及其所有内容"
+                    },
+                    {
+                        code: "cp -v file.txt /tmp/",
+                        description: "复制文件并显示详细信息"
+                    }
+                ],
+                tips: "使用-r选项可以复制目录，这是复制目录时必不可少的选项。"
+            },
+            {
+                name: "mv",
+                description: "移动或重命名文件和目录",
+                syntax: "mv [选项] 源文件 目标文件",
+                category: "file",
+                examples: [
+                    {
+                        code: "mv file.txt new_name.txt",
+                        description: "重命名file.txt为new_name.txt"
+                    },
+                    {
+                        code: "mv file.txt /home/user/Documents/",
+                        description: "将file.txt移动到指定目录"
+                    },
+                    {
+                        code: "mv dir1 dir2",
+                        description: "重命名目录dir1为dir2，或如果dir2已存在则将dir1移动到dir2"
+                    },
+                    {
+                        code: "mv -v file.txt /tmp/",
+                        description: "移动文件并显示详细信息"
+                    }
+                ],
+                tips: "mv命令既可以用于重命名，也可以用于移动文件，是一个非常实用的命令。"
+            },
+            {
+                name: "cat",
+                description: "查看文件内容、连接文件",
+                syntax: "cat [选项] [文件]",
+                category: "text",
+                examples: [
+                    {
+                        code: "cat file.txt",
+                        description: "显示文件内容"
+                    },
+                    {
+                        code: "cat file1.txt file2.txt > combined.txt",
+                        description: "将多个文件内容合并到一个新文件中"
+                    },
+                    {
+                        code: "cat -n file.txt",
+                        description: "显示文件内容并显示行号"
+                    },
+                    {
+                        code: "cat > new_file.txt",
+                        description: "创建新文件并输入内容（按Ctrl+D结束输入）"
+                    }
+                ],
+                tips: "cat命令适合查看较小的文件，对于大文件建议使用more或less命令。"
+            },
+            {
+                name: "more",
+                description: "分页查看文件内容",
+                syntax: "more [选项] 文件",
+                category: "text",
+                examples: [
+                    {
+                        code: "more large_file.txt",
+                        description: "分页查看大文件内容"
+                    }
+                ],
+                tips: "在more命令中，可以使用空格键翻页，b键返回上一页，q键退出。"
+            },
+            {
+                name: "less",
+                description: "分页查看文件内容，比more更强大",
+                syntax: "less [选项] 文件",
+                category: "text",
+                examples: [
+                    {
+                        code: "less large_file.txt",
+                        description: "分页查看大文件内容"
+                    }
+                ],
+                tips: "less命令支持向前和向后翻页，搜索等更多功能，是查看大文件的首选工具。"
+            },
+            {
+                name: "grep",
+                description: "在文件中搜索匹配的文本",
+                syntax: "grep [选项] 模式 [文件]",
+                category: "text",
+                examples: [
+                    {
+                        code: "grep 'hello' file.txt",
+                        description: "在file.txt中搜索包含'hello'的行"
+                    },
+                    {
+                        code: "grep -i 'hello' file.txt",
+                        description: "在file.txt中搜索包含'hello'的行，不区分大小写"
+                    },
+                    {
+                        code: "grep -r 'pattern' /path/to/directory",
+                        description: "在指定目录下递归搜索包含指定模式的文件"
+                    },
+                    {
+                        code: "grep -v 'exclude' file.txt",
+                        description: "在file.txt中搜索不包含'exclude'的行"
+                    }
+                ],
+                tips: "grep命令是Linux中强大的文本搜索工具，结合正则表达式可以实现更复杂的搜索。"
+            },
+            {
+                name: "head",
+                description: "显示文件的开头部分",
+                syntax: "head [选项] 文件",
+                category: "text",
+                examples: [
+                    {
+                        code: "head file.txt",
+                        description: "显示文件的前10行"
+                    },
+                    {
+                        code: "head -n 5 file.txt",
+                        description: "显示文件的前5行"
+                    }
+                ],
+                tips: "head命令默认显示前10行，可以通过-n选项指定显示的行数。"
+            },
+            {
+                name: "tail",
+                description: "显示文件的末尾部分",
+                syntax: "tail [选项] 文件",
+                category: "text",
+                examples: [
+                    {
+                        code: "tail file.txt",
+                        description: "显示文件的最后10行"
+                    },
+                    {
+                        code: "tail -n 5 file.txt",
+                        description: "显示文件的最后5行"
+                    },
+                    {
+                        code: "tail -f log.txt",
+                        description: "实时监控文件的新增内容，常用于查看日志文件"
+                    }
+                ],
+                tips: "tail -f命令非常适合实时监控日志文件的更新情况。"
+            },
+            {
+                name: "chmod",
+                description: "更改文件或目录的权限",
+                syntax: "chmod [选项] 模式 文件或目录",
+                category: "permission",
+                examples: [
+                    {
+                        code: "chmod 755 script.sh",
+                        description: "将script.sh的权限设置为rwxr-xr-x（所有者有读写执行权限，组用户和其他用户有读和执行权限）"
+                    },
+                    {
+                        code: "chmod +x script.sh",
+                        description: "为script.sh添加执行权限"
+                    },
+                    {
+                        code: "chmod -w file.txt",
+                        description: "移除file.txt的写权限"
+                    },
+                    {
+                        code: "chmod u+x,g-w,o+r file.txt",
+                        description: "为所有者添加执行权限，移除组用户的写权限，为其他用户添加读权限"
+                    }
+                ],
+                tips: "权限分为读(r)、写(w)、执行(x)三种，可以分别为文件的所有者(u)、组用户(g)和其他用户(o)设置。"
+            },
+            {
+                name: "chown",
+                description: "更改文件或目录的所有者和组",
+                syntax: "chown [选项] [所有者][:组] 文件或目录",
+                category: "permission",
+                examples: [
+                    {
+                        code: "chown user file.txt",
+                        description: "将file.txt的所有者更改为user"
+                    },
+                    {
+                        code: "chown :group file.txt",
+                        description: "将file.txt的组更改为group"
+                    },
+                    {
+                        code: "chown user:group file.txt",
+                        description: "将file.txt的所有者和组分别更改为user和group"
+                    },
+                    {
+                        code: "chown -R user:group directory",
+                        description: "递归更改目录及其所有内容的所有者和组"
+                    }
+                ],
+                tips: "使用-R选项可以递归更改目录及其所有内容的所有者和组。"
+            },
+            {
+                name: "df",
+                description: "显示磁盘空间使用情况",
+                syntax: "df [选项]",
+                category: "disk",
+                examples: [
+                    {
+                        code: "df",
+                        description: "显示所有文件系统的磁盘使用情况"
+                    },
+                    {
+                        code: "df -h",
+                        description: "以人类可读的方式显示磁盘使用情况"
+                    },
+                    {
+                        code: "df -i",
+                        description: "显示inode使用情况"
+                    },
+                    {
+                        code: "df -T",
+                        description: "显示文件系统类型"
+                    }
+                ],
+                tips: "df -h是最常用的选项组合，可以清晰地显示磁盘空间使用情况。"
+            },
+            {
+                name: "du",
+                description: "估算文件和目录的磁盘使用空间",
+                syntax: "du [选项] [文件或目录]",
+                category: "disk",
+                examples: [
+                    {
+                        code: "du",
+                        description: "显示当前目录下每个子目录的磁盘使用情况"
+                    },
+                    {
+                        code: "du -h",
+                        description: "以人类可读的方式显示磁盘使用情况"
+                    },
+                    {
+                        code: "du -sh",
+                        description: "显示当前目录的总大小"
+                    },
+                    {
+                        code: "du -h --max-depth=1",
+                        description: "显示当前目录下一级子目录的大小"
+                    }
+                ],
+                tips: "du -sh是查看目录总大小的常用命令组合。"
+            },
+            {
+                name: "top",
+                description: "显示系统中正在运行的进程和系统资源使用情况",
+                syntax: "top [选项]",
+                category: "system",
+                examples: [
+                    {
+                        code: "top",
+                        description: "显示系统中正在运行的进程和资源使用情况"
+                    }
+                ],
+                tips: "在top界面中，可以按q键退出，按M键按内存使用排序，按P键按CPU使用排序。"
+            },
+            {
+                name: "ps",
+                description: "报告当前进程的快照",
+                syntax: "ps [选项]",
+                category: "process",
+                examples: [
+                    {
+                        code: "ps aux",
+                        description: "显示所有正在运行的进程的详细信息"
+                    },
+                    {
+                        code: "ps -ef",
+                        description: "显示所有进程的详细信息，包括父进程ID"
+                    },
+                    {
+                        code: "ps -u username",
+                        description: "显示指定用户的进程"
+                    }
+                ],
+                tips: "ps命令通常与grep结合使用来查找特定的进程。"
+            },
+            {
+                name: "kill",
+                description: "终止指定进程",
+                syntax: "kill [选项] 进程ID",
+                category: "process",
+                examples: [
+                    {
+                        code: "kill 1234",
+                        description: "终止进程ID为1234的进程"
+                    },
+                    {
+                        code: "kill -9 1234",
+                        description: "强制终止进程ID为1234的进程"
+                    }
+                ],
+                tips: "使用-9选项可以强制终止进程，但这应该是最后的手段，因为它不会给进程清理资源的机会。"
+            },
+            {
+                name: "ping",
+                description: "测试与目标主机的网络连通性",
+                syntax: "ping [选项] 目标主机",
+                category: "network",
+                examples: [
+                    {
+                        code: "ping google.com",
+                        description: "测试与google.com的网络连通性"
+                    },
+                    {
+                        code: "ping -c 5 192.168.1.1",
+                        description: "向192.168.1.1发送5个ICMP包"
+                    },
+                    {
+                        code: "ping -i 2 google.com",
+                        description: "每2秒发送一个ICMP包"
+                    }
+                ],
+                tips: "ping命令是测试网络连通性的基本工具，使用-c选项可以指定发送的包数量。"
+            },
+            {
+                name: "ifconfig",
+                description: "配置和显示网络接口信息",
+                syntax: "ifconfig [网络接口] [选项]",
+                category: "network",
+                examples: [
+                    {
+                        code: "ifconfig",
+                        description: "显示所有网络接口的配置信息"
+                    },
+                    {
+                        code: "ifconfig eth0",
+                        description: "显示eth0网络接口的配置信息"
+                    }
+                ],
+                tips: "在较新的Linux系统中，ip命令正在逐渐取代ifconfig命令。"
+            },
+            {
+                name: "ip",
+                description: "显示和操作路由、网络设备、接口和隧道",
+                syntax: "ip [选项] 对象 {命令|帮助}",
+                category: "network",
+                examples: [
+                    {
+                        code: "ip addr show",
+                        description: "显示所有网络接口的配置信息"
+                    },
+                    {
+                        code: "ip link set eth0 up",
+                        description: "启用eth0网络接口"
+                    },
+                    {
+                        code: "ip route show",
+                        description: "显示路由表"
+                    }
+                ],
+                tips: "ip命令是较新的网络配置工具，功能比ifconfig更强大。"
+            },
+            {
+                name: "netstat",
+                description: "显示网络连接、路由表和网络接口信息",
+                syntax: "netstat [选项]",
+                category: "network",
+                examples: [
+                    {
+                        code: "netstat -tulpn",
+                        description: "显示所有监听的TCP和UDP端口及其对应的进程"
+                    },
+                    {
+                        code: "netstat -an",
+                        description: "显示所有网络连接"
+                    },
+                    {
+                        code: "netstat -rn",
+                        description: "显示路由表"
+                    }
+                ],
+                tips: "netstat命令在较新的Linux系统中逐渐被ss命令取代。"
+            },
+            {
+                name: "ssh",
+                description: "通过安全通道远程登录到另一个系统",
+                syntax: "ssh [选项] [用户@]主机名 [命令]",
+                category: "network",
+                examples: [
+                    {
+                        code: "ssh user@192.168.1.100",
+                        description: "以user身份远程登录到192.168.1.100"
+                    },
+                    {
+                        code: "ssh -p 2222 user@example.com",
+                        description: "使用指定端口2222远程登录到example.com"
+                    },
+                    {
+                        code: "ssh user@example.com 'ls -l'",
+                        description: "远程执行ls -l命令并返回结果"
+                    }
+                ],
+                tips: "使用SSH密钥认证可以提高安全性，避免使用密码登录。"
+            },
+            {
+                name: "wget",
+                description: "从网络上下载文件",
+                syntax: "wget [选项] URL",
+                category: "network",
+                examples: [
+                    {
+                        code: "wget https://example.com/file.zip",
+                        description: "下载指定URL的文件"
+                    },
+                    {
+                        code: "wget -O new_name.zip https://example.com/file.zip",
+                        description: "下载文件并指定新的文件名"
+                    },
+                    {
+                        code: "wget -c https://example.com/large_file.zip",
+                        description: "断点续传下载文件"
+                    },
+                    {
+                        code: "wget -r https://example.com",
+                        description: "递归下载网站内容"
+                    }
+                ],
+                tips: "wget是一个非常实用的下载工具，支持断点续传和递归下载等功能。"
+            },
+            {
+                name: "tar",
+                description: "创建和提取归档文件",
+                syntax: "tar [选项] [归档文件] [文件或目录]",
+                category: "compression",
+                examples: [
+                    {
+                        code: "tar -cvf archive.tar files/",
+                        description: "创建包含files目录的归档文件"
+                    },
+                    {
+                        code: "tar -xvf archive.tar",
+                        description: "提取归档文件中的内容到当前目录"
+                    },
+                    {
+                        code: "tar -zcvf archive.tar.gz files/",
+                        description: "创建gzip压缩的归档文件"
+                    },
+                    {
+                        code: "tar -zxvf archive.tar.gz -C /tmp/",
+                        description: "将gzip压缩的归档文件提取到/tmp目录"
+                    },
+                    {
+                        code: "tar -jcvf archive.tar.bz2 files/",
+                        description: "创建bzip2压缩的归档文件"
+                    }
+                ],
+                tips: "tar命令选项较多，常用的组合有：-cvf（创建归档）、-xvf（提取归档）、-zcvf（创建gzip压缩归档）、-jcvf（创建bzip2压缩归档）。"
+            },
+            {
+                name: "gzip",
+                description: "压缩或解压文件",
+                syntax: "gzip [选项] 文件",
+                category: "compression",
+                examples: [
+                    {
+                        code: "gzip file.txt",
+                        description: "压缩file.txt，原文件会被替换为file.txt.gz"
+                    },
+                    {
+                        code: "gzip -d file.txt.gz",
+                        description: "解压file.txt.gz，恢复原文件"
+                    },
+                    {
+                        code: "gzip -9 file.txt",
+                        description: "使用最高压缩比压缩file.txt"
+                    }
+                ],
+                tips: "gzip命令只能压缩单个文件，不能压缩目录。如果需要压缩目录，可以使用tar命令结合gzip。"
+            },
+            {
+                name: "unzip",
+                description: "解压ZIP格式的归档文件",
+                syntax: "unzip [选项] 归档文件",
+                category: "compression",
+                examples: [
+                    {
+                        code: "unzip archive.zip",
+                        description: "解压archive.zip到当前目录"
+                    },
+                    {
+                        code: "unzip archive.zip -d /tmp/",
+                        description: "解压archive.zip到/tmp目录"
+                    },
+                    {
+                        code: "unzip -l archive.zip",
+                        description: "列出archive.zip中包含的文件"
+                    }
+                ],
+                tips: "unzip命令是解压ZIP文件的标准工具，大多数Linux系统都预装了该命令。"
+            },
+            {
+                name: "useradd",
+                description: "创建新用户账户",
+                syntax: "useradd [选项] 用户名",
+                category: "user",
+                examples: [
+                    {
+                        code: "useradd newuser",
+                        description: "创建新用户newuser"
+                    },
+                    {
+                        code: "useradd -m newuser",
+                        description: "创建新用户并同时创建主目录"
+                    },
+                    {
+                        code: "useradd -d /home/custom_home newuser",
+                        description: "创建新用户并指定主目录"
+                    },
+                    {
+                        code: "useradd -s /bin/bash newuser",
+                        description: "创建新用户并指定登录shell"
+                    }
+                ],
+                tips: "使用useradd命令创建用户后，通常需要使用passwd命令为用户设置密码。"
+            },
+            {
+                name: "passwd",
+                description: "更改用户密码",
+                syntax: "passwd [选项] [用户名]",
+                category: "user",
+                examples: [
+                    {
+                        code: "passwd",
+                        description: "更改当前用户的密码"
+                    },
+                    {
+                        code: "passwd newuser",
+                        description: "更改newuser用户的密码（需要root权限）"
+                    }
+                ],
+                tips: "作为普通用户，只能更改自己的密码；作为root用户，可以更改任何用户的密码。"
+            },
+            {
+                name: "userdel",
+                description: "删除用户账户",
+                syntax: "userdel [选项] 用户名",
+                category: "user",
+                examples: [
+                    {
+                        code: "userdel olduser",
+                        description: "删除用户olduser，但保留其主目录"
+                    },
+                    {
+                        code: "userdel -r olduser",
+                        description: "删除用户olduser并同时删除其主目录"
+                    }
+                ],
+                tips: "删除用户时要谨慎，确保没有重要数据保存在该用户的主目录中。"
+            },
+            {
+                name: "groups",
+                description: "显示用户所属的组",
+                syntax: "groups [用户名]",
+                category: "user",
+                examples: [
+                    {
+                        code: "groups",
+                        description: "显示当前用户所属的组"
+                    },
+                    {
+                        code: "groups username",
+                        description: "显示指定用户所属的组"
+                    }
+                ],
+                tips: "groups命令可以帮助你查看用户的权限和组成员关系。"
+            },
+            {
+                name: "su",
+                description: "切换用户身份",
+                syntax: "su [选项] [用户名]",
+                category: "user",
+                examples: [
+                    {
+                        code: "su - root",
+                        description: "切换到root用户，使用登录shell"
+                    },
+                    {
+                        code: "su username",
+                        description: "切换到指定用户，但不加载该用户的环境变量"
+                    }
+                ],
+                tips: "使用su - 命令可以完全切换到目标用户的环境，包括环境变量和工作目录。"
+            },
+            {
+                name: "sudo",
+                description: "以超级用户权限执行命令",
+                syntax: "sudo [选项] 命令",
+                category: "user",
+                examples: [
+                    {
+                        code: "sudo apt update",
+                        description: "以root权限执行apt update命令"
+                    },
+                    {
+                        code: "sudo -s",
+                        description: "以root身份打开交互式shell"
+                    }
+                ],
+                tips: "sudo命令需要用户在sudoers文件中被授权。使用sudo时要谨慎，避免执行危险命令。"
+            },
+            {
+                name: "history",
+                description: "显示命令历史记录",
+                syntax: "history [选项]",
+                category: "system",
+                examples: [
+                    {
+                        code: "history",
+                        description: "显示最近执行的命令历史"
+                    },
+                    {
+                        code: "history | grep ls",
+                        description: "在命令历史中搜索包含ls的命令"
+                    },
+                    {
+                        code: "!123",
+                        description: "执行历史记录中编号为123的命令"
+                    },
+                    {
+                        code: "!!",
+                        description: "执行上一条命令"
+                    }
+                ],
+                tips: "使用上下方向键可以浏览历史命令，按Enter键可以执行选中的命令。"
+            },
+            {
+                name: "date",
+                description: "显示或设置系统日期和时间",
+                syntax: "date [选项] [+格式]",
+                category: "system",
+                examples: [
+                    {
+                        code: "date",
+                        description: "显示当前系统日期和时间"
+                    },
+                    {
+                        code: "date '+%Y-%m-%d %H:%M:%S'",
+                        description: "以指定格式显示当前日期和时间"
+                    },
+                    {
+                        code: "date -s '2023-06-15 12:00:00'",
+                        description: "设置系统日期和时间（需要root权限）"
+                    }
+                ],
+                tips: "date命令的格式选项非常灵活，可以根据需要自定义输出格式。"
+            },
+            {
+                name: "hostname",
+                description: "显示或设置系统主机名",
+                syntax: "hostname [选项] [主机名]",
+                category: "system",
+                examples: [
+                    {
+                        code: "hostname",
+                        description: "显示当前主机名"
+                    },
+                    {
+                        code: "hostname newhostname",
+                        description: "临时设置主机名为newhostname（重启后失效）"
+                    }
+                ],
+                tips: "要永久更改主机名，需要同时修改/etc/hostname和/etc/hosts文件。"
+            },
+            {
+                name: "reboot",
+                description: "重启系统",
+                syntax: "reboot [选项]",
+                category: "system",
+                examples: [
+                    {
+                        code: "reboot",
+                        description: "立即重启系统"
+                    },
+                    {
+                        code: "reboot -h now",
+                        description: "立即关机（与shutdown -h now相同）"
+                    }
+                ],
+                tips: "执行reboot命令会立即重启系统，请确保已保存所有重要数据。"
+            },
+            {
+                name: "shutdown",
+                description: "关闭或重启系统",
+                syntax: "shutdown [选项] [时间] [警告信息]",
+                category: "system",
+                examples: [
+                    {
+                        code: "shutdown -h now",
+                        description: "立即关机"
+                    },
+                    {
+                        code: "shutdown -r now",
+                        description: "立即重启"
+                    },
+                    {
+                        code: "shutdown -h 23:00",
+                        description: "在23:00关机"
+                    },
+                    {
+                        code: "shutdown -h +30",
+                        description: "30分钟后关机"
+                    },
+                    {
+                        code: "shutdown -c",
+                        description: "取消已计划的关机"
+                    }
+                ],
+                tips: "shutdown命令可以设置关机或重启的时间，并且会通知所有登录用户。"
+            }
+        ];
+
+        // DOM元素
+        const commandsContainer = document.getElementById('commands-container');
+        const favoritesContainer = document.getElementById('favorites-container');
+        const commandModal = document.getElementById('command-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalContent = document.getElementById('modal-content');
+        const closeModal = document.getElementById('close-modal');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const navbar = document.getElementById('navbar');
+        const searchInput = document.getElementById('search-input');
+        const sortAzButton = document.getElementById('sort-az');
+        const sortCategoryButton = document.getElementById('sort-category');
+        const loadMoreButton = document.getElementById('load-more');
+        const categoryCards = document.querySelectorAll('.category-card');
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        // 收藏的命令
+        let favoriteCommands = [];
+        
+        // 每页显示的命令数量
+        const commandsPerPage = 12;
+        let currentPage = 1;
+        let filteredCommands = [...linuxCommands];
+        let currentCategory = 'all';
+
+        // 初始化
+        function init() {
+            renderCommands();
+            renderFavorites();
+            setupEventListeners();
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 关闭模态框
+            closeModal.addEventListener('click', () => {
+                commandModal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            });
+            
+            // 点击模态框背景关闭
+            modalOverlay.addEventListener('click', () => {
+                commandModal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            });
+            
+            // 移动端菜单切换
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 滚动时改变导航栏样式
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 100) {
+                    navbar.classList.add('shadow-lg');
+                    navbar.classList.add('bg-primary/95');
+                    navbar.classList.remove('glass-effect');
+                } else {
+                    navbar.classList.remove('shadow-lg');
+                    navbar.classList.remove('bg-primary/95');
+                    navbar.classList.add('glass-effect');
+                }
+            });
+            
+            // 搜索命令
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                filteredCommands = linuxCommands.filter(command => 
+                    command.name.toLowerCase().includes(searchTerm) || 
+                    command.description.toLowerCase().includes(searchTerm) ||
+                    command.category.toLowerCase().includes(searchTerm)
+                );
+                currentPage = 1;
+                renderCommands();
+            });
+            
+            // 按字母排序
+            sortAzButton.addEventListener('click', () => {
+                filteredCommands.sort((a, b) => a.name.localeCompare(b.name));
+                renderCommands();
+            });
+            
+            // 按分类排序
+            sortCategoryButton.addEventListener('click', () => {
+                filteredCommands.sort((a, b) => a.category.localeCompare(b.category));
+                renderCommands();
+            });
+            
+            // 加载更多命令
+            loadMoreButton.addEventListener('click', () => {
+                currentPage++;
+                renderCommands();
+            });
+            
+            // 分类筛选
+            categoryCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const category = card.dataset.category;
+                    currentCategory = category;
+                    
+                    // 更新分类卡片样式
+                    categoryCards.forEach(c => {
+                        c.classList.remove('border-secondary');
+                        c.classList.remove('bg-secondary/10');
+                    });
+                    card.classList.add('border-secondary');
+                    card.classList.add('bg-secondary/10');
+                    
+                    // 筛选命令
+                    if (category === 'all') {
+                        filteredCommands = [...linuxCommands];
+                    } else {
+                        filteredCommands = linuxCommands.filter(command => command.category === category);
+                    }
+                    
+                    currentPage = 1;
+                    renderCommands();
+                });
+            });
+            
+            // 终端模拟器
+            terminalInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const command = e.target.value;
+                    processTerminalCommand(command);
+                    e.target.value = '';
+                }
+            });
+        }
+
+        // 渲染命令卡片
+        function renderCommands() {
+            commandsContainer.innerHTML = '';
+            
+            const startIndex = (currentPage - 1) * commandsPerPage;
+            const endIndex = Math.min(startIndex + commandsPerPage, filteredCommands.length);
+            const commandsToRender = filteredCommands.slice(startIndex, endIndex);
+            
+            commandsToRender.forEach(command => {
+                const isFavorite = favoriteCommands.some(fav => fav.name === command.name);
+                
+                const card = document.createElement('div');
+                card.className = 'bg-dark/50 border border-gray-800 rounded-xl overflow-hidden transition-all duration-300 hover:border-secondary hover:shadow-lg transform hover:-translate-y-1';
+                card.innerHTML = `
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-secondary">${command.name}</h3>
+                            <button class="favorite-btn text-gray-400 hover:text-yellow-400 transition-colors duration-300 ${isFavorite ? 'text-yellow-400' : ''}" data-command="${command.name}">
+                                <i class="fa fa-star-o"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-300 mb-4">${command.description}</p>
+                        <div class="bg-primary/50 rounded-lg p-3 mb-4">
+                            <p class="text-sm font-mono text-gray-300">${command.syntax}</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs px-2 py-1 rounded-full bg-gray-800 text-gray-300">${getCategoryName(command.category)}</span>
+                            <button class="view-details text-sm text-secondary hover:text-secondary/80 transition-colors duration-300 flex items-center" data-command="${command.name}">
+                                查看详情 <i class="fa fa-angle-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                commandsContainer.appendChild(card);
+                
+                // 添加查看详情按钮事件
+                const viewDetailsBtn = card.querySelector('.view-details');
+                viewDetailsBtn.addEventListener('click', () => {
+                    showCommandDetails(command);
+                });
+                
+                // 添加收藏按钮事件
+                const favoriteBtn = card.querySelector('.favorite-btn');
+                favoriteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(command);
+                });
+            });
+            
+            // 控制加载更多按钮显示
+            if (endIndex >= filteredCommands.length) {
+                loadMoreButton.style.display = 'none';
+            } else {
+                loadMoreButton.style.display = 'flex';
+            }
+        }
+
+        // 渲染收藏的命令
+        function renderFavorites() {
+            favoritesContainer.innerHTML = '';
+            
+            if (favoriteCommands.length === 0) {
+                favoritesContainer.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-gray-400">
+                        <div class="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-star-o text-2xl"></i>
+                        </div>
+                        <p>你还没有收藏任何命令</p>
+                        <p class="mt-2">点击命令卡片上的 <i class="fa fa-star-o"></i> 按钮添加收藏</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            favoriteCommands.forEach(command => {
+                const card = document.createElement('div');
+                card.className = 'bg-dark/50 border border-gray-800 rounded-xl overflow-hidden transition-all duration-300 hover:border-secondary hover:shadow-lg transform hover:-translate-y-1';
+                card.innerHTML = `
+                    <div class="p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="text-lg font-bold text-secondary">${command.name}</h3>
+                            <button class="favorite-btn text-yellow-400 hover:text-gray-400 transition-colors duration-300" data-command="${command.name}">
+                                <i class="fa fa-star"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-300 mb-4">${command.description}</p>
+                        <div class="bg-primary/50 rounded-lg p-3 mb-4">
+                            <p class="text-sm font-mono text-gray-300">${command.syntax}</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs px-2 py-1 rounded-full bg-gray-800 text-gray-300">${getCategoryName(command.category)}</span>
+                            <button class="view-details text-sm text-secondary hover:text-secondary/80 transition-colors duration-300 flex items-center" data-command="${command.name}">
+                                查看详情 <i class="fa fa-angle-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                favoritesContainer.appendChild(card);
+                
+                // 添加查看详情按钮事件
+                const viewDetailsBtn = card.querySelector('.view-details');
+                viewDetailsBtn.addEventListener('click', () => {
+                    showCommandDetails(command);
+                });
+                
+                // 添加收藏按钮事件
+                const favoriteBtn = card.querySelector('.favorite-btn');
+                favoriteBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleFavorite(command);
+                });
+            });
+        }
+
+        // 显示命令详情
+        function showCommandDetails(command) {
+            modalTitle.textContent = `命令: ${command.name}`;
+            
+            let examplesHTML = '';
+            command.examples.forEach((example, index) => {
+                examplesHTML += `
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-2">示例 ${index + 1}</h4>
+                        <div class="bg-dark rounded-lg p-3 mb-2 relative">
+                            <button class="copy-btn absolute top-2 right-2 text-xs text-gray-400 hover:text-light transition-colors duration-300">
+                                <i class="fa fa-copy"></i> 复制
+                            </button>
+                            <pre class="font-mono text-sm text-gray-300 break-all">${example.code}</pre>
+                        </div>
+                        <p class="text-sm text-gray-400">${example.description}</p>
+                    </div>
+                `;
+            });
+            
+            modalContent.innerHTML = `
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-2">描述</h3>
+                    <p class="text-gray-300">${command.description}</p>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-2">语法</h3>
+                    <div class="bg-dark rounded-lg p-3">
+                        <pre class="font-mono text-sm text-gray-300">${command.syntax}</pre>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3">示例</h3>
+                    ${examplesHTML}
+                </div>
+                
+                ${command.tips ? `
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">提示</h3>
+                        <p class="text-gray-300">${command.tips}</p>
+                    </div>
+                ` : ''}
+            `;
+            
+            // 添加复制按钮事件
+            const copyButtons = modalContent.querySelectorAll('.copy-btn');
+            copyButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const code = btn.parentElement.querySelector('pre').textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const originalText = btn.textContent;
+                        btn.textContent = '已复制!';
+                        btn.classList.add('text-green-400');
+                        
+                        setTimeout(() => {
+                            btn.textContent = originalText;
+                            btn.classList.remove('text-green-400');
+                        }, 2000);
+                    });
+                });
+            });
+            
+            // 显示模态框
+            commandModal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        // 切换收藏状态
+        function toggleFavorite(command) {
+            const index = favoriteCommands.findIndex(fav => fav.name === command.name);
+            
+            if (index === -1) {
+                // 添加到收藏
+                favoriteCommands.push(command);
+            } else {
+                // 从收藏中移除
+                favoriteCommands.splice(index, 1);
+            }
+            
+            // 更新本地存储
+            localStorage.setItem('favoriteCommands', JSON.stringify(favoriteCommands));
+            
+            // 重新渲染命令和收藏列表
+            renderCommands();
+            renderFavorites();
+        }
+
+        // 获取分类名称
+        function getCategoryName(category) {
+            const categoryNames = {
+                'file': '文件操作',
+                'directory': '目录操作',
+                'system': '系统管理',
+                'network': '网络工具',
+                'user': '用户管理',
+                'process': '进程管理',
+                'compression': '压缩解压',
+                'text': '文本处理',
+                'permission': '权限管理',
+                'package': '包管理',
+                'disk': '磁盘管理'
+            };
+            
+            return categoryNames[category] || category;
+        }
+
+        // 处理终端命令
+        function processTerminalCommand(command) {
+            // 添加用户输入到终端输出
+            terminalOutput.innerHTML += `<p class="mb-1"><span class="text-secondary">></span> ${command}</p>`;
+            
+            // 处理命令
+            let response = '';
+            
+            if (command === 'ls') {
+                response = 'Documents  Downloads  Music  Pictures  Public  Templates  Videos';
+            } else if (command === 'cd Documents') {
+                response = '切换到 Documents 目录';
+            } else if (command === 'pwd') {
+                response = '/home/user/Documents';
+            } else if (command === 'mkdir test') {
+                response = '创建了 test 目录';
+            } else if (command === 'ls -l') {
+                response = `
+total 16
+drwxr-xr-x 2 user user 4096 Jun 15 10:30 Documents
+drwxr-xr-x 2 user user 4096 Jun 15 10:30 Downloads
+drwxr-xr-x 2 user user 4096 Jun 15 10:30 Music
+drwxr-xr-x 2 user user 4096 Jun 15 10:30 Pictures
+                `;
+            } else if (command === 'help') {
+                response = `
+可用命令:
+  ls        - 列出目录内容
+  cd        - 更改目录
+  pwd       - 显示当前目录
+  mkdir     - 创建目录
+  touch     - 创建文件
+  cat       - 查看文件内容
+  cp        - 复制文件
+  mv        - 移动/重命名文件
+  rm        - 删除文件
+  help      - 显示帮助信息
+  clear     - 清屏
+                `;
+            } else if (command === 'clear') {
+                terminalOutput.innerHTML = '';
+                return;
+            } else {
+                response = `bash: ${command}: 未找到命令`;
+            }
+            
+            // 添加命令响应到终端输出
+            terminalOutput.innerHTML += `<p class="mb-1 text-gray-400">${response}</p>`;
+            
+            // 滚动到底部
+            terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        }
+
+        // 从本地存储加载收藏
+        function loadFavorites() {
+            const savedFavorites = localStorage.getItem('favoriteCommands');
+            if (savedFavorites) {
+                favoriteCommands = JSON.parse(savedFavorites);
+            }
+        }
+
+        // 初始化应用
+        loadFavorites();
+        init();
+    </script>
+</body>
+</html>
+    
